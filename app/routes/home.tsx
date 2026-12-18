@@ -1,142 +1,105 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { ArrowRight, ChevronDown, FileDown, MapPin } from "lucide-react";
+import type { Route } from "./+types/home";
+
+export const meta: Route.MetaFunction = () => [
+  { title: "Home - OxoGhost" },
+  { name: "description", content: "Arlen Ghost, CS student in Paris and low-level enjoyer, building Kira Linux." },
+];
+
+function CvMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative max-[520px]:w-full">
+      <button type="button" className="btn btn-lg w-full" aria-expanded={open} aria-controls="cv-menu" onClick={() => setOpen(!open)}>
+        <FileDown className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+        Download CV
+        <ChevronDown className={`size-[18px] transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id="cv-menu"
+          className="absolute left-1/2 top-[calc(100%+6px)] z-10 grid min-w-[210px] -translate-x-1/2 animate-rise gap-0.5 rounded-card border border-edge-hi bg-menu p-[5px] text-left backdrop-blur-xl"
+        >
+          {[
+            ["English", "/CV-ArlenGhost-en.pdf"],
+            ["Français", "/CV-ArlenGhost-fr.pdf"],
+          ].map(([label, href]) => (
+            <a key={href} href={href} download className="flex items-center justify-between gap-3 rounded-md px-[11px] py-[9px] font-medium hover:bg-glass-2">
+              {label} <span className="font-mono text-[11px] font-normal text-fg-3">PDF</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
-    useEffect(() => {
-        document.title = "Home - OxoGhost";
-    }, []);
-    const [showCVMenu, setShowCVMenu] = useState(false);
-
-    return (
-        <section className="flex flex-col items-center text-center gap-[clamp(1rem,4dvh,2.5rem)] animate-fadeIn min-h-full justify-center py-2">
-
-            {/* Bigger Profile Picture */}
-            <img
-                src="/profile.png"
-                alt="Profile"
-                className="size-[min(20rem,30dvh,65vw)] min-w-32 min-h-32 rounded-full object-cover shadow-2xl border border-white/30"
-            />
-
-            {/* Name + Title */}
-            <div className="flex flex-col space-y-1">
-                <h2 className="text-4xl sm:text-5xl font-bold">Arlen Ghost</h2>
-                <p className="text-xl sm:text-2xl text-gray-300">CS Student & Low-Level Enjoyer</p>
-            </div>
-
-            {/* Wider Buttons (single-line text + glow) */}
-            <div className="flex flex-col md:flex-row gap-4 md:gap-6 w-full max-w-2xl">
-                <Link
-                    to="/projects"
-                    className="flex-1 
-                        bg-gradient-to-br from-purple-600/30 to-pink-600/30 
-                        backdrop-blur-xl 
-                        border border-white/20 
-                        py-3 px-6 rounded-xl text-xl font-medium text-nowrap
-                        hover:from-purple-500/50 hover:to-pink-500/50 
-                        transition shadow-[0_0_20px_rgba(255,0,255,0.2)] hover:shadow-[0_0_25px_rgba(255,0,255,0.4)]"
-                >
-                    🚀 My Projects
-                </Link>
-
-                <Link
-                    to="/about"
-                    className="flex-1 
-                        bg-gradient-to-br from-purple-600/30 to-pink-600/30 
-                        backdrop-blur-xl 
-                        border border-white/20 
-                        py-3 px-6 rounded-xl text-xl font-medium text-nowrap
-                        hover:from-purple-500/50 hover:to-pink-500/50 
-                        transition shadow-[0_0_20px_rgba(255,0,255,0.2)] hover:shadow-[0_0_25px_rgba(255,0,255,0.4)]"
-                >
-                    👤 More About Me
-                </Link>
-
-                <div className="relative flex-1">
-                    <button
-                        onClick={() => setShowCVMenu((v) => !v)}
-                        className="
-                        w-full
-                        bg-gradient-to-br from-purple-600/30 to-pink-600/30 
-                        backdrop-blur-xl 
-                        border border-white/20 
-                        py-3 px-6 rounded-xl text-xl font-medium text-nowrap
-                        hover:from-purple-500/50 hover:to-pink-500/50 
-                        transition shadow-[0_0_20px_rgba(255,0,255,0.2)] hover:shadow-[0_0_25px_rgba(255,0,255,0.4)]
-                        "
-                    >
-                        📄 Download CV
-                    </button>
-                    {showCVMenu && createPortal(
-                    <div className="fixed inset-0 z-50 flex items-center justify-center">
-                        <div
-                        className="absolute inset-0 backdrop-blur-sm"
-                        onClick={() => setShowCVMenu(false)}
-                        />
-
-                        <div
-                        className="
-                            relative z-10 w-[min(20rem,calc(100vw-2rem))]
-                            bg-black/70 backdrop-blur-xl
-                            border border-white/20
-                            rounded-2xl
-                            p-6
-                            shadow-2xl
-                            text-center
-                        "
-                        >
-                        <h3 className="text-xl font-semibold mb-2">
-                            Choose CV language
-                        </h3>
-
-                        <p className="text-sm text-gray-300 mb-6">
-                            Select the version you want to download
-                        </p>
-
-                        <div className="flex gap-4">
-                            <a
-                            href="/CV-ArlenGhost-en.pdf"
-                            download
-                            className="
-                                flex-1
-                                py-3 rounded-xl
-                                bg-gradient-to-br from-purple-600/30 to-pink-600/30
-                                border border-white/20
-                                hover:from-purple-500/40 hover:to-pink-500/40
-                                transition
-                            "
-                            >
-                            🇬🇧 English
-                            </a>
-
-                            <a
-                            href="/CV-ArlenGhost-fr.pdf"
-                            download
-                            className="
-                                flex-1
-                                py-3 rounded-xl
-                                bg-gradient-to-br from-purple-600/30 to-pink-600/30
-                                border border-white/20
-                                hover:from-purple-500/40 hover:to-pink-500/40
-                                transition
-                            "
-                            >
-                            🇫🇷 Français
-                            </a>
-                        </div>
-
-                        <button
-                            onClick={() => setShowCVMenu(false)}
-                            className="mt-6 text-sm text-gray-400 hover:text-white transition"
-                        >
-                            Cancel
-                        </button>
-                        </div>
-                    </div>,
-                    document.body
-                    )}
-                </div>
-            </div>
-        </section>
-    );
+  return (
+    // Everything grows with the space inside the sheet (cqh/cqw; the window's size on a phone, where the page scrolls).
+    // At full size the parts add up to about 80 % of that height, so the page never needs to scroll.
+    <section className="grid flex-1 content-center justify-items-center gap-[clamp(14px,3.8cqh,36px)] text-center">
+      <img
+        src="/profile.webp"
+        alt="Arlen's avatar, a pixel-art knight with glowing blue eyes"
+        width={240}
+        height={240}
+        className="aspect-square h-auto w-[clamp(104px,min(29cqh,24cqw),230px)] max-w-full rounded-[clamp(16px,2.6cqh,26px)] border border-edge-hi bg-glass object-cover p-[5px]"
+      />
+      <div className="grid gap-[clamp(4px,0.9cqh,10px)]">
+        <p className="mb-1 inline-flex items-center justify-center gap-1.5 font-mono text-[clamp(12px,1.7cqh,14px)] text-fg-3">
+          <MapPin className="size-[1.1em]" strokeWidth={1.8} aria-hidden="true" />
+          Paris, France
+        </p>
+        <h1 className="font-display text-[clamp(36px,min(8cqw,11.5cqh),80px)] font-semibold leading-[1.05] tracking-[-0.02em]">Arlen Ghost</h1>
+        <p className="text-[clamp(17px,min(2.6cqw,3.4cqh),24px)] text-fg-2">CS student &amp; low-level enjoyer</p>
+      </div>
+      <p className="max-w-[54ch] text-balance text-[clamp(15px,min(2cqw,2.6cqh),19px)] text-fg-3">
+        I build systems from the bottom up. Right now that means{" "}
+        <Link to="/projects" state={{ jump: "kira-linux" }} className="border-b border-edge-hi text-fg transition-colors hover:border-accent">
+          Kira Linux
+        </Link>
+        : its kernel, its package manager and its desktop, all written to be understood.
+      </p>
+      <div className="flex flex-wrap justify-center gap-2.5 max-[520px]:w-full max-[520px]:flex-col">
+        <Link to="/projects" className="btn btn-lg btn-primary">
+          See my projects <ArrowRight className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+        </Link>
+        <Link to="/about" className="btn btn-lg">More about me</Link>
+        <CvMenu />
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[clamp(13.5px,1.9cqh,15.5px)]">
+        <span className="label">Now building</span>
+        {[
+          ["kira-linux", "Kira Linux"],
+          ["the-line", "The Line"],
+          ["rinne", "Rinne"],
+        ].map(([id, name]) => (
+          <Link key={id} to="/projects" state={{ jump: id }} className="border-b border-edge-hi pb-px text-fg-2 transition-colors hover:border-accent hover:text-fg">
+            {name}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
 }

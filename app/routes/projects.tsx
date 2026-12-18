@@ -1,617 +1,173 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { ArrowUpRight, Pin } from "lucide-react";
+import type { Route } from "./+types/projects";
+import { hostOf, isPinned, monthOf, projects, type Project } from "~/data/projects";
 
-function ProjectsLoader() {
-    return (
-        <div className="flex flex-col items-center justify-center h-full gap-4">
-        <div className="relative w-20 h-20">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-500/50 to-pink-500/50 blur-xl animate-pulse" />
-            <div className="absolute inset-0 rounded-full border border-white/20 backdrop-blur animate-spin-slow" />
-        </div>
+export const meta: Route.MetaFunction = () => [
+  { title: "Projects - OxoGhost" },
+  { name: "description", content: "Everything Arlen Ghost has built, from Kira Linux, a Linux distribution, to small games." },
+];
 
-        <p className="text-gray-300 text-sm tracking-wide">
-            Loading projects…
-        </p>
+const GAP = 12;
 
-        <style>{`
-            @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-            }
-            .animate-spin-slow {
-            animation: spin-slow 3s linear infinite;
-            }
-        `}</style>
-        </div>
+// The first visit waits for the pictures of the first rows (at least a short moment, at most 2.5 s); later visits
+// in the same session find them in the cache and skip the loader.
+let picturesReady = false;
+function usePicturesReady() {
+  const [ready, setReady] = useState(picturesReady);
+  useEffect(() => {
+    if (picturesReady) return;
+    let alive = true;
+    const pictures = projects.slice(0, 6).flatMap((p) => (p.img ? [p.img.src] : []));
+    const loaded = Promise.all(
+      pictures.map(
+        (src) =>
+          new Promise<void>((done) => {
+            const img = new Image();
+            img.onload = img.onerror = () => done();
+            img.src = src;
+          }),
+      ),
     );
-    }
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    Promise.race([Promise.all([loaded, wait(450)]), wait(2500)]).then(() => {
+      picturesReady = true;
+      if (alive) setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return ready;
+}
 
-    
-    export default function Projects() {
-        const [loading, setLoading] = useState(true);
+// Cards go one by one to the shortest column, so the pinned ones stay on the first rows. The heights are estimated
+// from each picture's real proportions and the length of its text, before anything is drawn.
+function toColumns(list: Project[], width: number) {
+  const count = width >= 760 ? 3 : width >= 480 ? 2 : 1;
+  const colWidth = width ? (width - GAP * (count - 1)) / count : 300;
+  const columns: Project[][] = Array.from({ length: count }, () => []);
+  const heights: number[] = Array(count).fill(0);
+  for (const p of list) {
+    const img = !p.img ? 0 : p.img.fit === "pixel" ? p.img.h * 2 + 37 : p.img.fit === "natural" ? p.img.h + 37 : (colWidth * p.img.h) / p.img.w + 1;
+    const lines = Math.ceil((p.line.length * 7.4) / (colWidth - 28));
+    const shortest = heights.indexOf(Math.min(...heights));
+    columns[shortest].push(p);
+    heights[shortest] += img + 112 + lines * 21 + GAP;
+  }
+  return columns;
+}
 
-        useEffect(() => {
-                document.title = "Projects - OxoGhost";
-                const t = setTimeout(() => setLoading(false), 800);
-                return () => clearTimeout(t);
-            })
-    return (
-        <div className="h-full flex flex-col min-h-0">
-        <div className="flex-shrink-0 mb-4">
-            <h2 className="text-3xl font-bold mb-2">Projects</h2>
-            <p className="text-lg text-gray-200 leading-relaxed">
-            Here are some of the projects I'm working on — from AI experiments to backend
-            tools and personal tech challenges.
-            </p>
+function Card({ p }: { p: Project }) {
+  const small = p.img?.fit === "pixel" || p.img?.fit === "natural";
+  return (
+    <a id={`p-${p.id}`} href={p.url} target="_blank" rel="noopener noreferrer" className="pcard">
+      {p.img && (
+        <div className={`pimg${small ? " pimg-small" : ""}`}>
+          <img
+            src={p.img.src}
+            alt={p.img.alt ?? `Screenshot of ${p.name}`}
+            width={p.img.w}
+            height={p.img.h}
+            loading="lazy"
+            decoding="async"
+            style={
+              p.img.fit === "pixel" ? { width: p.img.w * 2, imageRendering: "pixelated" } : p.img.fit === "natural" ? { width: p.img.w } : undefined
+            }
+          />
         </div>
-        
-        <div className="flex-1 min-h-0 overflow-y-auto pr-2 -mr-2">
-            {loading ? (
-            <ProjectsLoader />
-            ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 animate-fadeIn">
-
-                <a
-                    href="https://kira-linux.com"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/kira-linux.png"
-                            alt="kira-linux"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">Kira Linux</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A Linux distribution you actually understand
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                C
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Makefile
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/KIRA"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/KIRA.png"
-                            alt="KIRA"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">Kernel In RISC-V Architecture</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A minimal RISC-V kernel build from scratch to learn how it works.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                C
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                asm
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://wordeule.oxoghost.dev/"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/WORDEULE.png"
-                            alt="WORDEULE"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">WORDEULE</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Wordle, except it's WORDEULE. (way better)
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                React
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                JavaScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/TrackmanAI"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/trackmanai.png"
-                            alt="TrackmanAI"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">TrackmanAI</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A DRL agent that learns to drive in TMNF.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                AngelScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://markpoll.oxoghost.dev/"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/markpoll.png"
-                            alt="MarkPoll"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">MarkPoll</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Polls that live inside your README.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                TypeScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://fastq.oxoghost.dev/"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/fastq.png"
-                            alt="FastQ"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">FastQ</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Ultra-fast job queue written in C.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                C
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/HexaPlayer"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/hexaplayer.png"
-                            alt="HexaPlayer"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">HexaPlayer</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Local music player for Android.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Kotlin
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/HexaPic"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    {/* LEFT SQUARE */}
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/hexapic.png"
-                            alt="HexaPlayer"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    {/* RIGHT CONTENT */}
-                    <div className="p-4 flex flex-col justify-center items-start">
-                        <h3 className="font-semibold text-xl mb-1">HexaPic</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Simple gallery app for Android.
-                        </p>
-
-                        {/* TAG */}
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Kotlin
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Hokito_python"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/hokito.png"
-                            alt="Hokito"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Hokito game in Python</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A Hokito game made with pygame ! Solo or local multiplayer.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/HexaMove"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="w-32 h-32 sm:w-36 sm:h-36 bg-gradient-to-br from-purple-600/40 to-pink-600/40 border-r border-white/10 flex-shrink-0"></div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">HexaMove</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Play the Tic-Tak game online !
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                TypeScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Portfolio"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/portfolio.png"
-                            alt="Portfolio"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Portfolio</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            My portfolio website built with React and TypeScript.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                TypeScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Clone_YTS_But_Strange"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="w-32 h-32 sm:w-36 sm:h-36 bg-gradient-to-br from-purple-600/40 to-pink-600/40 border-r border-white/10 flex-shrink-0"></div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Little streaming website</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            My first full stack website with both backend and frontend.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                JavaScript
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                TypeScript
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Echoes-of-the-Cretan-Labyrinth"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/maze.png"
-                            alt="Maze"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Echoes of the Cretan Labyrinth</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A very hard maze game made with pygame.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Checkers-Game-in-Python"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/dames.png"
-                            alt="Dames"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Checkers game in Python</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A full checkers game with pygame. All rules included.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-
-                <a
-                    href="https://github.com/OxoGhost01/Tic-Tac-Toe-in-C"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/tictactoe_c.png"
-                            alt="Tic Tac Toe in C"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Tic Tac Toe in C</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Simple terminal tic tac toe game written in C.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                C
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/Clash-Not-Royal"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/cnr.png"
-                            alt="CNR"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Clash Not Royal</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Simple game to learn how to use MongoDB
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/double_chained_lists"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/chained_lists.png"
-                            alt="Chained_lists code"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Double Chained Lists in C</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Simple doubly linked list implementation in C.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                C
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-
-                <a
-                    href="https://github.com/OxoGhost01/Chess_in_python"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/chess.png"
-                            alt="Chess"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Chess in Python</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            Unfinished chess game in pygame ; too lazy to implement check logic 😄
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/SpotiShit"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/spotishit.png"
-                            alt="Spotishit"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Spotishit</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            See the currently playing song on Spotify
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                HTML
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                <a
-                    href="https://github.com/OxoGhost01/troller_bot"
-                    target="_blank"
-                    className="group bg-white/10 backdrop-blur rounded-xl border border-white/20 hover:bg-white/20 transition cursor-pointer flex overflow-hidden"
-                >
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-r border-white/10 flex-shrink-0 overflow-hidden rounded-xl">
-                        <img
-                            src="/projects/troller.png"
-                            alt="Troller Bot"
-                            className="absolute inset-0 w-full h-full object-cover"
-                        />
-                    </div>
-
-                    <div className="p-4 flex flex-col justify-center">
-                        <h3 className="font-semibold text-xl mb-1">Troller</h3>
-                        <p className="text-gray-300 text-sm mb-3">
-                            A discord bot made to troll people in my class
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <span className="px-3 py-1 rounded-full text-sm bg-gradient-to-br from-purple-600/30 to-pink-600/30 border border-white/10 shadow-[0_0_10px_rgba(255,0,255,0.25)]">
-                                Python
-                            </span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            )}
+      )}
+      <div className="grid gap-[7px] px-3.5 pb-3.5 pt-[13px]">
+        <div className="flex items-center gap-2">
+          {isPinned(p) && <Pin className="size-[15px] shrink-0 text-accent" strokeWidth={1.8} aria-label="Pinned" />}
+          <h2 className="min-w-0 flex-1 font-display text-base font-semibold leading-snug tracking-[-0.01em]">{p.name}</h2>
+          <span className="whitespace-nowrap font-mono text-[11px] text-fg-3">{monthOf(p.date)}</span>
         </div>
-    </div>
-    );
+        <p className="text-sm leading-normal text-fg-2">{p.line}</p>
+        <div className="flex flex-wrap items-center gap-[5px] pt-0.5">
+          {p.tags.map((t) => (
+            <span key={t} className="tag">{t}</span>
+          ))}
+          <span className="phost">
+            {hostOf(p.url)}
+            <ArrowUpRight className="size-3" strokeWidth={1.8} aria-hidden="true" />
+          </span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
+export default function Projects() {
+  const [lang, setLang] = useState("");
+  const [width, setWidth] = useState(0);
+  const ready = usePicturesReady();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { state } = useLocation();
+  const jump = (state as { jump?: string } | null)?.jump;
+
+  const languages = useMemo(() => {
+    const count = new Map<string, number>();
+    projects.forEach((p) => p.tags.forEach((t) => count.set(t, (count.get(t) ?? 0) + 1)));
+    return [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, []);
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ready]);
+
+  // "Now building" on the home page lands here and points at the project it named
+  useEffect(() => {
+    if (!jump || !width) return;
+    const card = document.getElementById(`p-${jump}`);
+    if (!card) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    card.classList.add("flash");
+    const t = setTimeout(() => card.classList.remove("flash"), 1800);
+    return () => clearTimeout(t);
+  }, [jump, width > 0]);
+
+  const shown = lang ? projects.filter((p) => p.tags.includes(lang)) : projects;
+  const columns = toColumns(shown, width);
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="page-title">Projects</h1>
+        <span className="font-mono text-xs text-fg-3">{projects.length} projects</span>
+      </div>
+      <p className="lede">Everything I've built, pinned ones first, then the newest. Most of them started as a way to learn how something works.</p>
+      {ready ? (
+        <div className="animate-rise">
+          <div className="mb-[18px] mt-5 flex flex-wrap gap-1.5" role="group" aria-label="Filter by language">
+            {[["", projects.length] as const, ...languages].map(([l, n]) => (
+              <button key={l || "all"} type="button" className="chip" aria-pressed={lang === l} onClick={() => setLang(l)}>
+                {l || "All"} <span className="chip-n">{n}</span>
+              </button>
+            ))}
+          </div>
+          <div ref={gridRef} className="flex items-start gap-3">
+            {columns.map((column, i) => (
+              <div key={i} className="flex min-w-0 flex-1 flex-col gap-3">
+                {column.map((p) => (
+                  <Card key={p.id} p={p} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div role="status" className="grid place-items-center gap-4 py-24">
+          <span className="loader" aria-hidden="true" />
+          <span className="text-sm text-fg-3">Loading projects…</span>
+        </div>
+      )}
+    </section>
+  );
 }

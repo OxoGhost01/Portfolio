@@ -1,191 +1,96 @@
-import { useEffect } from "react";
-import {
-    Code2,
-    Cpu,
-    TerminalSquare,
-    FileCode,
-    Globe,
-} from "lucide-react";
+import { Link } from "react-router";
+import type { Route } from "./+types/about";
 
+export const meta: Route.MetaFunction = () => [
+  { title: "About - OxoGhost" },
+  { name: "description", content: "Arlen Ghost: kernel and OS development, low-level programming, and Kira Linux." },
+];
+
+const AWAY = ["Music", "Logic video games", "Simracing", "Cycling, badminton, CrossFit", "Messing with my 3D printer"];
+
+const SKILLS = ["C", "C++", "x86 / RISC-V asm", "Shell", "Python", "QML / Qt", "TypeScript", "JavaScript", "HTML / CSS"];
 
 export default function About() {
-    useEffect(() => {
-        document.title = "About - OxoGhost";
-    }, []);
+  return (
+    <section>
+      <h1 className="page-title">About me</h1>
+      <p className="mt-3 max-w-[68ch] text-[17.5px] leading-relaxed text-fg-2">
+        I'm a CS student focused on <em className="hl">kernel and OS development</em>, <em className="hl">low-level programming</em> and
+        building things <em className="hl">from scratch</em>. I'm especially drawn to the firmware/hardware handoff: writing bootloaders
+        that take a machine from power-on to a running kernel, with nothing there to begin with.
+      </p>
 
-    function Skill({ icon: Icon, name }: { icon: React.ComponentType<any>; name: string }) {
-        return (
-            <span className="
-                flex items-center gap-2 px-3 py-1 rounded-full text-sm 
-                bg-gradient-to-br from-purple-600/30 to-pink-600/30 
-                border border-white/10 
-                shadow-[0_0_10px_rgba(255,0,255,0.25)]
-            ">
-                <Icon className="w-4 h-4" />
-                {name}
-            </span>
-        );
-        }
+      <div className="mt-7 grid items-start gap-7 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div className="grid gap-6 [&>section+section]:border-t [&>section+section]:border-edge [&>section+section]:pt-6">
+          <section className="grid max-w-[66ch] gap-3 text-fg-2">
+            <h2 className="section-title mb-0 text-fg">Background</h2>
+            <p>
+              I started by customizing and jailbreaking iPhones, then moved to Linux, and to high and low-level programming. That habit
+              of taking things apart to see how they work led me to computer science.
+            </p>
+            <p>
+              Today I study CS in Paris and build Kira Linux, a rolling-release, developer-oriented Linux distribution made from the
+              ground up: shinigami, a Linux kernel fork built with clang/LLVM and ThinLTO; flux, a package manager I wrote in C, with a
+              signed binary cache; a musl, BusyBox and runit base; and The Line, my own desktop shell on Hyprland and Quickshell. I've
+              also started writing a UEFI bootloader from scratch, x86_64 for now, with BIOS and RISC-V planned if it pans out.
+            </p>
+            <p>I like projects where correctness, performance and getting your hands dirty all matter.</p>
+          </section>
+          <section>
+            <h2 className="section-title">What I enjoy working on</h2>
+            <ul className="list max-w-[66ch]">
+              <li>My own Linux distribution, Kira Linux, from kernel to package manager, init and desktop</li>
+              <li>Bootloaders and firmware-level code: the handoff from UEFI or BIOS to a running kernel</li>
+              <li>Kernel-level code: memory management, drivers, schedulers</li>
+              <li>How the OS and the hardware meet at the assembly level</li>
+              <li>Tools that automate the repetitive parts of real problems</li>
+              <li>Digging into source code and specs to learn new ways of doing things</li>
+            </ul>
+          </section>
+          <section>
+            <h2 className="section-title">What I'm looking for</h2>
+            <ul className="list max-w-[66ch]">
+              <li>Real projects in kernel development, bootloader and firmware engineering, systems or embedded work</li>
+              <li>Engineers with more experience to learn from, and stronger foundations</li>
+              <li>Problems where performance and correctness are not negotiable</li>
+            </ul>
+            <p className="mt-3.5 max-w-[66ch] text-fg-2">
+              If my profile could match your team or project,{" "}
+              <Link to="/contact" className="border-b border-current text-accent">reach out</Link>. I'm always open to learning and
+              collaborating.
+            </p>
+          </section>
+        </div>
 
-    return (
-        <section className="h-full flex flex-col gap-4 animate-fadeIn">
-
-            {/* Header */}
-            <div>
-                <h2 className="text-3xl md:text-3xl font-semibold mb-3">About me</h2>
-                <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                    I'm a CS student focused on{" "}
-                    <span className="font-semibold bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                        kernel & OS development
-                    </span>
-                    ,{" "}
-                    <span className="font-semibold bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                        low-level programming
-                    </span>
-                    , and building things{" "}
-                    <span className="font-semibold bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                        from scratch
-                    </span>
-                    . I'm especially drawn to the firmware/hardware handoff, writing bootloaders that take a machine from power-on to a running kernel with nothing there to begin with. I like going as deep as possible, from firmware up to userspace, understanding exactly how things work and writing lean, correct systems.
-                </p>
+        <div className="grid gap-3.5">
+        <aside className="pane grid gap-5 p-5 [&>section+section]:border-t [&>section+section]:border-edge [&>section+section]:pt-5">
+          <section>
+            <h2 className="section-title">Skills</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {SKILLS.map((s) => (
+                <span key={s} className="tag">{s}</span>
+              ))}
             </div>
-
-            {/* Main content: two columns */}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 min-h-0 overflow-y-auto pr-1 md:pr-3">
-
-                {/* Left column: story + background */}
-                <div className="md:col-span-2 flex flex-col gap-6 pr-1 md:pr-3 -mr-1">
-
-                    {/* Background */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5 space-y-3">
-                        <h3 className="font-semibold text-lg md:text-xl">Background</h3>
-                        <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                            I started by customizing and jailbreaking iPhones, then moved to Linux,
-                            high and low-level programming. That habit of taking things apart
-                            to see how they work naturally led me to computer science.
-                        </p>
-                        <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                            At the moment, I'm studying CS in Paris and building{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                Kira Linux
-                            </span>
-                            , a rolling-release, developer-oriented Linux distribution built from the ground up:{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                shinigami
-                            </span>
-                            , a minimally-patched kernel fork built with clang/LLVM and Thin LTO;{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                flux
-                            </span>
-                            , a package manager I wrote in C with signed binary
-                            caching; a musl/runit base system; and a SwayFX desktop. I've just started work on its
-                            bootloader: UEFI on x86_64 for now, writing the firmware-to-kernel handoff from scratch,
-                            with BIOS and RISC-V support planned if the project pans out.
-                            I like projects where correctness, performance, and getting your hands dirty all matter.
-                        </p>
-                    </div>
-
-                    {/* What I enjoy */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5 space-y-3">
-                        <h3 className="font-semibold text-lg md:text-xl">What I enjoy working on</h3>
-                        <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                            I'm particularly interested in:
-                        </p>
-                        <ul className="text-sm md:text-base text-gray-200 space-y-1.5 list-disc list-inside">
-                            <li>Building and experimenting with my own{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                Linux distribution
-                            </span>{" "}(Kira Linux), from kernel to package manager, init and desktop</li>
-                            <li>Writing{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                bootloaders and firmware-level code
-                            </span>{" "}(the handoff from UEFI/BIOS to a running kernel), built from scratch</li>
-                            <li>Writing kernel-level code (memory management, drivers, schedulers)</li>
-                            <li>Understanding how the OS/hardware interface works at the assembly level</li>
-                            <li>Automating repetitive tasks and building tools that solve real problems</li>
-                            <li>Learning new ways of doing things, digging into source code and specs</li>
-                        </ul>
-                    </div>
-
-                    {/* What I'm looking for */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5 space-y-3">
-                        <h3 className="font-semibold text-lg md:text-xl">What I'm looking for</h3>
-                        <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                            I'm looking for opportunities where I can:
-                        </p>
-                        <ul className="text-sm md:text-base text-gray-200 space-y-1.5 list-disc list-inside">
-                            <li>Contribute to real projects in{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                kernel development
-                            </span>{" "},{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                bootloader/firmware engineering
-                            </span>{" "},{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                systems engineering
-                            </span>{" "}or{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                embedded systems
-                            </span></li>
-                            <li>Learn from more experienced engineers and strengthen my foundations</li>
-                            <li>Work on problems where{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                performance
-                            </span>{" "}and{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                correctness
-                            </span>{" "}are non-negotiable</li>
-                        </ul>
-                        <p className="text-sm md:text-base text-gray-200 leading-relaxed">
-                            If you think my profile could match your team or project, feel free to{" "}
-                            <span className="font-medium bg-gradient-to-br from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                                reach out
-                            </span>, I'm always open to learning and collaborating.
-                        </p>
-                    </div>
-                </div>
-
-                {/* Right column: skills + how I work + hobbies */}
-                <div className="flex flex-col gap-4 md:gap-5">
-
-                    {/* Skills */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5">
-                        <h3 className="font-semibold text-lg mb-2">Skills & tools</h3>
-                        <div className="flex flex-wrap gap-2 text-xs text-gray-100">
-                            <div className="flex flex-wrap gap-2 text-xs text-gray-100">
-                                <Skill icon={Code2} name="C" />
-                                <Skill icon={Code2} name="C++" />
-                                <Skill icon={Cpu} name="x86/RISC-V Assembly" />
-                                <Skill icon={TerminalSquare} name="Shell/Bash" />
-                                <Skill icon={FileCode} name="Python" />
-                                <Skill icon={Globe} name="HTML/CSS" />
-                                <Skill icon={FileCode} name="JavaScript" />
-                                <Skill icon={FileCode} name="TypeScript" />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* How I work */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5">
-                        <h3 className="font-semibold text-lg mb-2">How I work</h3>
-                        <ul className="text-sm text-gray-200 space-y-1.5 list-disc list-inside">
-                            <li>Curious and willing to dig into documentation and source code</li>
-                            <li>Comfortable iterating: start simple, measure, improve</li>
-                            <li>Value clear code and small, understandable steps</li>
-                        </ul>
-                    </div>
-
-                    {/* Outside of code */}
-                    <div className="bg-white/5 backdrop-blur rounded-2xl border border-white/15 p-4 md:p-5">
-                        <h3 className="font-semibold text-lg mb-2">Outside of code</h3>
-                        <p className="text-sm text-gray-200 leading-relaxed">
-                            I enjoy simracing and drifting (especially the Mazda RX-7), solving
-                            Rubik&apos;s cubes and playing factory-style games. These hobbies often
-                            influence the kind of projects I build and the systems I want to model.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+          </section>
+          <section>
+            <h2 className="section-title">How I work</h2>
+            <ul className="list text-[14.5px]">
+              <li>I read the documentation and the source</li>
+              <li>Start simple, measure, improve</li>
+              <li>Clear code, small steps you can follow</li>
+            </ul>
+          </section>
+        </aside>
+        <aside className="pane p-5">
+          <h2 className="section-title">Away from the terminal</h2>
+          <ul className="list text-[14.5px]">
+            {AWAY.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+        </aside>
+        </div>
+      </div>
+    </section>
+  );
 }

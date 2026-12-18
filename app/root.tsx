@@ -1,207 +1,63 @@
-import {
-Link,
-Links,
-Meta,
-Outlet,
-Scripts,
-ScrollRestoration,
-} from "react-router";
+import type { ReactNode } from "react";
+import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import type { Route } from "./+types/root";
+import Shell from "./components/Shell";
+import Sky from "./components/Sky";
 import "./app.css";
 
-export function Layout() {
-const Starfield = () => {
-    const stars = Array.from({ length: 800 }, (_, i) => ({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: Math.random() * 2.5 + 2,
-        duration: Math.random() * 3 + 2,
-        delay: Math.random() * 2
-    }));
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/tab_icon.png" },
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Raleway:wght@400;500;600;700&display=swap",
+  },
+];
 
-    return (
-        <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
-        <div className="absolute w-[200%] h-[200%] animate-rotate-slow">
-            {stars.map(star => (
-            <div
-                key={star.id}
-                className="absolute rounded-full bg-white animate-pulse"
-                style={{
-                left: `${star.x}%`,
-                top: `${star.y}%`,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                animationDuration: `${star.duration}s`,
-                animationDelay: `${star.delay}s`,
-                opacity: 0.8
-                }}
-            />
-            ))}
-        </div>
-        <style>{`
-            @keyframes rotate-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-            }
-            .animate-rotate-slow {
-            animation: rotate-slow 200s linear infinite;
-            }
-        `}</style>
-        </div>
-    );
-};
-
-const Nebula = () => {
-    return (
-        <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-blue-900/20 to-pink-900/30 animate-pulse" 
-            style={{ animationDuration: '8s' }} />
-        <div className="absolute top-0 -left-1/4 w-1/2 h-1/2 bg-purple-500/20 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-0 -right-1/4 w-1/2 h-1/2 bg-blue-500/20 rounded-full blur-3xl animate-float-delayed" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1/3 h-1/3 bg-pink-500/20 rounded-full blur-3xl animate-pulse" 
-            style={{ animationDuration: '6s' }} />
-        <style>{`
-            @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(50px, -50px) scale(1.1); }
-            }
-            @keyframes float-delayed {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(-50px, 50px) scale(1.1); }
-            }
-            .animate-float {
-            animation: float 15s ease-in-out infinite;
-            }
-            .animate-float-delayed {
-            animation: float-delayed 20s ease-in-out infinite;
-            }
-        `}</style>
-        </div>
-    );
-};
-
-const ShootingStars = () => {
-    const stars = Array.from({ length: 8 }, (_, i) => ({
-        id: i,
-        top: Math.random() * 30,
-        left: Math.random() * 100,
-        delay: Math.random() * 8,         // spaced out
-        duration: 6 + Math.random() * 4,  // 4–8s slow movement
-        length: 50 + Math.random() * 70,  // tail length
-    }));
-
-    return (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {stars.map(s => (
-                <div
-                    key={s.id}
-                    className="shooting-star"
-                    style={{
-                        top: `${s.top}%`,
-                        left: `${s.left}%`,
-                        width: `${s.length}px`,
-                        animationDelay: `${s.delay}s`,
-                        ["--dur" as any]: `${s.duration}s`,
-                    }}
-                />
-            ))}
-
-            <style>{`
-                .shooting-star {
-                    position: absolute;
-                    height: 2px;
-                    background: linear-gradient(
-                    90deg,
-                    rgba(255,255,255,0),
-                    rgba(255,255,255,0.95)
-                    );
-                    transform-origin: left center;
-                    transform: rotate(45deg);
-                    opacity: 0;
-                    animation: shoot-star var(--dur, 6s) ease-in-out infinite;
-
-                    /* GLOW STUFF */
-                    filter: drop-shadow(0 0 6px white) drop-shadow(0 0 10px rgba(255,255,255,0.6));
-                    /* optional: make the head brighter */
-                    box-shadow: 0 0 8px white;
-                }
-
-                @keyframes shoot-star {
-                    0% {
-                    transform: translate(0, 0) rotate(45deg);
-                    opacity: 0;
-                    }
-                    10% {
-                    opacity: 1;
-                    }
-                    100% {
-                    transform: translate(600px, 600px) rotate(45deg);
-                    opacity: 0;
-                    }
-                }
-                `}</style>
-        </div>
-    );
-};
-
-return (
-    <html lang="en" className="h-full">
-    <head>
+export function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/tab_icon.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <Meta />
         <Links />
-    </head>
-    <body className="min-h-dvh bg-[#0a0a0a] text-white flex flex-col items-center justify-center px-3 py-4 sm:p-6">
-
-        {/* Background stays fixed to the viewport, even when the page scrolls */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-            <Starfield />
-            <Nebula />
-            <ShootingStars />
-        </div>
-
-        {/* Fixed height (with inner scrolling) on md+, natural height on mobile */}
-        <div
-        className="glass-card w-full max-w-4xl backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl shadow-2xl p-4 sm:p-6 flex flex-col md:h-[clamp(480px,calc(100dvh-5rem),750px)]"
-        >
-        {/* Header */}
-        <header className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6 flex-shrink-0">
-            <Link to="/" className="flex items-center gap-3">
-            <img
-                src="/profile.png"
-                alt="Profile"
-                className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/20 object-cover"
-            />
-            <h1 className="text-2xl sm:text-3xl font-semibold text-nowrap">Arlen Ghost</h1>
-            </Link>
-            <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 sm:gap-6 text-base sm:text-lg">
-            <Link to="/" className="hover:text-gray-300 transition">Home</Link>
-            <Link to="/projects" className="hover:text-gray-300 transition">Projects</Link>
-            <Link to="/about" className="hover:text-gray-300 transition">About</Link>
-            <Link to="/contact" className="hover:text-gray-300 transition">Contact</Link>
-            </nav>
-        </header>
-
-        {/* Main content area */}
-        <main className="flex-1 min-h-0 flex flex-col md:overflow-y-auto">
-            <Outlet />
-        </main>
-        </div>
-
-        <footer className="relative w-full text-center mt-3">
-            <p className="text-sm text-gray-400">
-            &copy; 2025-{new Date().getFullYear()} <Link to="/">OxoGhost</Link>. All rights reserved.
-            </p>
-        </footer>
+      </head>
+      <body>
+        <Sky />
+        {children}
         <ScrollRestoration />
         <Scripts />
-    </body>
+      </body>
     </html>
-);
+  );
 }
 
-export default function Root() {
-return <Layout />;
+export default function App() {
+  return (
+    <Shell>
+      <Outlet />
+    </Shell>
+  );
+}
+
+// index.html (and 404.html, which GitHub Pages serves for /projects, /about...) shows the empty sheet while the
+// scripts load, instead of the bare sky
+export function HydrateFallback() {
+  return <Shell fallback>{null}</Shell>;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const missing = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <Shell>
+      <section className="grid flex-1 content-center justify-items-center gap-4 py-10 text-center">
+        <p className="label">{missing ? "404" : "Error"}</p>
+        <h1 className="page-title">{missing ? "This page doesn't exist." : "Something went wrong."}</h1>
+        <p className="text-fg-2">{missing ? "It may have moved when the site was rebuilt." : "Reload the page, or go back home."}</p>
+        <Link to="/" className="btn">Back home</Link>
+      </section>
+    </Shell>
+  );
 }
