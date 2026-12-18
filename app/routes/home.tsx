@@ -61,7 +61,7 @@ export default function Home() {
     <section className="grid flex-1 content-center justify-items-center gap-[clamp(14px,3.8cqh,36px)] text-center">
       <img
         src="/profile.webp"
-        alt="Arlen's avatar, a pixel-art knight with glowing blue eyes"
+        alt="Arlen's avatar"
         width={240}
         height={240}
         className="aspect-square h-auto w-[clamp(104px,min(29cqh,24cqw),230px)] max-w-full rounded-[clamp(16px,2.6cqh,26px)] border border-edge-hi bg-glass object-cover p-[5px]"

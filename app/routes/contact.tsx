@@ -4,7 +4,7 @@ import type { Route } from "./+types/contact";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Contact - OxoGhost" },
-  { name: "description", content: "Write to Arlen Ghost about a project, an opportunity or Kira Linux." },
+  { name: "description", content: "Write me about a project, an opportunity or Kira Linux." },
 ];
 
 const WEB3FORMS_KEY = "1bf1f1ce-5238-4194-8077-a462e31a21cc";
@@ -71,16 +71,16 @@ export default function Contact() {
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="field">
               <label htmlFor="f-name">Your name</label>
-              <input id="f-name" name="name" required placeholder="Ada Lovelace" autoComplete="name" />
+              <input id="f-name" name="name" required placeholder="Jean Dupont" autoComplete="name" />
             </div>
             <div className="field">
               <label htmlFor="f-email">Email</label>
-              <input id="f-email" name="email" type="email" required placeholder="you@example.com" autoComplete="email" />
+              <input id="f-email" name="email" type="email" required placeholder="jean@mail.fr" autoComplete="email" />
             </div>
           </div>
           <div className="field">
             <label htmlFor="f-subject">Subject</label>
-            <input id="f-subject" name="subject" required placeholder="Internship, collaboration, a question" />
+            <input id="f-subject" name="subject" required placeholder="Proposal, collaboration, a question" />
           </div>
           <div className="field flex-1 grid-rows-[auto_1fr]">
             <label htmlFor="f-message">Message</label>
@@ -94,7 +94,7 @@ export default function Contact() {
             <p role="status" className="flex items-start gap-2 text-[13.5px] text-fg-2">
               <Info className="mt-[3px] size-4 shrink-0 text-accent" strokeWidth={1.8} aria-hidden="true" />
               {status === "sent"
-                ? "Message sent. Thank you, I'll answer from contact@oxoghost.dev."
+                ? "Message sent. Thank you, I'll answer as soon as possible."
                 : "The message could not be sent. Try again, or write to contact@oxoghost.dev directly."}
             </p>
           )}

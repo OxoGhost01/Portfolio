@@ -6,7 +6,7 @@ export const meta: Route.MetaFunction = () => [
   { name: "description", content: "Arlen Ghost: kernel and OS development, low-level programming, and Kira Linux." },
 ];
 
-const AWAY = ["Music", "Logic video games", "Simracing", "Cycling, badminton, CrossFit", "Messing with my 3D printer"];
+const AWAY = ["Music", "Video games (logic, factory)", "Simracing", "Cycling, badminton, CrossFit", "Messing with my 3D printer"];
 
 const SKILLS = ["C", "C++", "x86 / RISC-V asm", "Shell", "Python", "QML / Qt", "TypeScript", "JavaScript", "HTML / CSS"];
 
@@ -16,8 +16,8 @@ export default function About() {
       <h1 className="page-title">About me</h1>
       <p className="mt-3 max-w-[68ch] text-[17.5px] leading-relaxed text-fg-2">
         I'm a CS student focused on <em className="hl">kernel and OS development</em>, <em className="hl">low-level programming</em> and
-        building things <em className="hl">from scratch</em>. I'm especially drawn to the firmware/hardware handoff: writing bootloaders
-        that take a machine from power-on to a running kernel, with nothing there to begin with.
+        building things <em className="hl">from scratch</em>. I'm especially drawn to the firmware/hardware level, where the OS meets the machine, 
+        and to projects where <em className="hl">performance and correctness</em> are not negotiable.
       </p>
 
       <div className="mt-7 grid items-start gap-7 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
@@ -32,7 +32,7 @@ export default function About() {
               Today I study CS in Paris and build Kira Linux, a rolling-release, developer-oriented Linux distribution made from the
               ground up: shinigami, a Linux kernel fork built with clang/LLVM and ThinLTO; flux, a package manager I wrote in C, with a
               signed binary cache; a musl, BusyBox and runit base; and The Line, my own desktop shell on Hyprland and Quickshell. I've
-              also started writing a UEFI bootloader from scratch, x86_64 for now, with BIOS and RISC-V planned if it pans out.
+              also started some FPGA projects, and I like to explore the inner workings of components.
             </p>
             <p>I like projects where correctness, performance and getting your hands dirty all matter.</p>
           </section>
@@ -40,7 +40,7 @@ export default function About() {
             <h2 className="section-title">What I enjoy working on</h2>
             <ul className="list max-w-[66ch]">
               <li>My own Linux distribution, Kira Linux, from kernel to package manager, init and desktop</li>
-              <li>Bootloaders and firmware-level code: the handoff from UEFI or BIOS to a running kernel</li>
+              <li>Embedded systems, where optimization and resource management are not compromises</li>
               <li>Kernel-level code: memory management, drivers, schedulers</li>
               <li>How the OS and the hardware meet at the assembly level</li>
               <li>Tools that automate the repetitive parts of real problems</li>

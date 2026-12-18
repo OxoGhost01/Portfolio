@@ -6,7 +6,7 @@ import { hostOf, isPinned, monthOf, projects, type Project } from "~/data/projec
 
 export const meta: Route.MetaFunction = () => [
   { title: "Projects - OxoGhost" },
-  { name: "description", content: "Everything Arlen Ghost has built, from Kira Linux, a Linux distribution, to small games." },
+  { name: "description", content: "Everything I built, from Kira Linux, a Linux distribution, to small games and projects." },
 ];
 
 const GAP = 12;
