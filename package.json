@@ -7,6 +7,7 @@
     "build": "react-router build",
     "postbuild": "cp build/client/index.html build/client/404.html",
     "dev": "react-router dev",
+    "hosted": "react-router dev --host",
     "typecheck": "react-router typegen && tsc",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build/client --cname oxoghost.dev"
