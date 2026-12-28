@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from "react-router";
 const PAGES = [
   { to: "/", label: "Home" },
   { to: "/projects", label: "Projects" },
+  { to: "/workshop", label: "Workshop" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -36,7 +37,7 @@ function Nav({ fallback }: { fallback: boolean }) {
     <nav
       ref={navRef}
       aria-label="Pages"
-      className="relative flex gap-0.5 rounded-[10px] border border-edge bg-sunk p-[3px] max-[560px]:w-full"
+      className="relative flex gap-0.5 rounded-[10px] border border-edge bg-sunk p-[3px] max-[680px]:w-full"
     >
       <span
         aria-hidden="true"
@@ -69,8 +70,8 @@ export default function Shell({ children, fallback = false }: { children: ReactN
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center px-[max(16px,env(safe-area-inset-left))] pb-[18px] pt-7">
       <div className="sheet">
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge p-3.5 max-[560px]:flex-col max-[560px]:items-stretch max-[560px]:gap-3">
-          <Link to="/" aria-label="Arlen Ghost, home" className="flex min-w-0 items-center gap-3 rounded-ctl max-[560px]:justify-center">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-edge p-3.5 max-[680px]:flex-col max-[680px]:items-stretch max-[680px]:gap-3">
+          <Link to="/" aria-label="Arlen Ghost, home" className="flex min-w-0 items-center gap-3 rounded-ctl max-[680px]:justify-center">
             <img src="/profile.webp" alt="" width={40} height={40} className="size-10 rounded-[9px] border border-edge-hi object-cover" />
             <div>
               <div className="whitespace-nowrap font-display text-[17px] font-semibold leading-tight tracking-[-0.01em]">Arlen Ghost</div>
