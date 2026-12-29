@@ -60,5 +60,22 @@ export const builds: Build[] = [
       ],
     ],
   },
-  { id: "homelab", name: "Homelab", status: "Coming soon", story: ["Pictures and the story behind it are on their way."] },
+  {
+    id: "homelab", name: "Homelab server", status: "Working", date: "Jan 2026", tags: ["Homelab", "Hardware", "Dell PowerEdge R520"],
+    story: [
+      "A professor at my school gave me this Dell PowerEdge R520 for free. The catch: a lot of it was missing. No disks and no caddies to hold them, no power supply, no RAM (I expected that one), and only 3 of its 6 fans. The fans turned out to be the most expensive part.",
+      "Its first job was to train TrackmanAI, my agent that learns to drive in TMNF. Now it hosts game servers for my friends and me, and compiles the kernel and the base of Kira Linux.",
+    ],
+    photos: [
+      [
+        { src: "/images/r520/r_inside", w: 2000, h: 1861, caption: "As I got it: two processors under their heatsinks, empty RAM slots, and three fans out of six." },
+        { src: "/images/r520/r_front", w: 2000, h: 526, caption: "The front, with the first three disks in their caddies." },
+        { src: "/images/r520/r_bios", w: 2000, h: 1026, caption: "It boots, and the BIOS sees both processors: two Xeon E5-2430, 12 cores in total." },
+      ],
+      [
+        { src: "/images/r520/r_rear", w: 2000, h: 977, caption: "The back. The big empty bay on the right is where the power supplies go." },
+        { src: "/images/r520/r_cpu", w: 1539, h: 2000, caption: "One of the two Xeons in its socket, without its heatsink." },
+      ],
+    ],
+  },
 ];
