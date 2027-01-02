@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 684 364" font-family="ui-monospace, monospace" font-size="12">
+<title>A branch that jumps forward: the bet was wrong</title>
+<text x="14" y="24" font-size="15" font-family="system-ui, sans-serif" fill="#0b0b0b">A branch that jumps forward: the bet was wrong</text>
+<line x1="150" y1="54" x2="150" y2="300" stroke="#e1e0d9"/>
+<text x="187.0" y="50" text-anchor="middle" fill="#52514e">1</text>
+<line x1="224" y1="54" x2="224" y2="300" stroke="#e1e0d9"/>
+<text x="261.0" y="50" text-anchor="middle" fill="#52514e">2</text>
+<line x1="298" y1="54" x2="298" y2="300" stroke="#e1e0d9"/>
+<text x="335.0" y="50" text-anchor="middle" fill="#52514e">3</text>
+<line x1="372" y1="54" x2="372" y2="300" stroke="#e1e0d9"/>
+<text x="409.0" y="50" text-anchor="middle" fill="#52514e">4</text>
+<line x1="446" y1="54" x2="446" y2="300" stroke="#e1e0d9"/>
+<text x="483.0" y="50" text-anchor="middle" fill="#52514e">5</text>
+<line x1="520" y1="54" x2="520" y2="300" stroke="#e1e0d9"/>
+<text x="557.0" y="50" text-anchor="middle" fill="#52514e">6</text>
+<line x1="594" y1="54" x2="594" y2="300" stroke="#e1e0d9"/>
+<text x="631.0" y="50" text-anchor="middle" fill="#52514e">7</text>
+<text x="14" y="50" fill="#52514e">clock cycle</text>
+<text x="14" y="83" fill="#0b0b0b">Fetch</text>
+<rect x="152" y="66" width="70" height="26" rx="4" fill="#2a78d6" fill-opacity="0.22" stroke="#2a78d6"/>
+<text x="187.0" y="83" text-anchor="middle" fill="#0b0b0b">beq 1</text>
+<rect x="226" y="66" width="70" height="26" rx="4" fill="#1baf7a" fill-opacity="0.22" stroke="#1baf7a"/>
+<text x="261.0" y="83" text-anchor="middle" fill="#0b0b0b">addi 2</text>
+<rect x="300" y="66" width="70" height="26" rx="4" fill="#eda100" fill-opacity="0.22" stroke="#eda100"/>
+<text x="335.0" y="83" text-anchor="middle" fill="#0b0b0b">addi 3</text>
+<rect x="374" y="66" width="70" height="26" rx="4" fill="#e34948" fill-opacity="0.22" stroke="#e34948"/>
+<text x="409.0" y="83" text-anchor="middle" fill="#0b0b0b">addi 5</text>
+<rect x="448" y="66" width="70" height="26" rx="4" fill="#008300" fill-opacity="0.22" stroke="#008300"/>
+<text x="483.0" y="83" text-anchor="middle" fill="#0b0b0b">ebreak 6</text>
+<text x="557.0" y="83" text-anchor="middle" fill="#898781">later</text>
+<text x="631.0" y="83" text-anchor="middle" fill="#898781">later</text>
+<text x="14" y="117" fill="#0b0b0b">Decode</text>
+<text x="187.0" y="117" text-anchor="middle" fill="#898781">earlier</text>
+<rect x="226" y="100" width="70" height="26" rx="4" fill="#2a78d6" fill-opacity="0.22" stroke="#2a78d6"/>
+<text x="261.0" y="117" text-anchor="middle" fill="#0b0b0b">beq 1</text>
+<rect x="300" y="100" width="70" height="26" rx="4" fill="#1baf7a" fill-opacity="0.22" stroke="#1baf7a"/>
+<text x="335.0" y="117" text-anchor="middle" fill="#0b0b0b">addi 2</text>
+<text x="409.0" y="117" text-anchor="middle" fill="#898781">empty</text>
+<rect x="448" y="100" width="70" height="26" rx="4" fill="#e34948" fill-opacity="0.22" stroke="#e34948"/>
+<text x="483.0" y="117" text-anchor="middle" fill="#0b0b0b">addi 5</text>
+<rect x="522" y="100" width="70" height="26" rx="4" fill="#008300" fill-opacity="0.22" stroke="#008300"/>
+<text x="557.0" y="117" text-anchor="middle" fill="#0b0b0b">ebreak 6</text>
+<text x="631.0" y="117" text-anchor="middle" fill="#898781">later</text>
+<text x="14" y="151" fill="#0b0b0b">Execute</text>
+<text x="187.0" y="151" text-anchor="middle" fill="#898781">earlier</text>
+<text x="261.0" y="151" text-anchor="middle" fill="#898781">earlier</text>
+<rect x="300" y="134" width="70" height="26" rx="4" fill="#2a78d6" fill-opacity="0.22" stroke="#2a78d6"/>
+<text x="335.0" y="151" text-anchor="middle" fill="#0b0b0b">beq 1</text>
+<text x="409.0" y="151" text-anchor="middle" fill="#898781">empty</text>
+<text x="483.0" y="151" text-anchor="middle" fill="#898781">empty</text>
+<rect x="522" y="134" width="70" height="26" rx="4" fill="#e34948" fill-opacity="0.22" stroke="#e34948"/>
+<text x="557.0" y="151" text-anchor="middle" fill="#0b0b0b">addi 5</text>
+<rect x="596" y="134" width="70" height="26" rx="4" fill="#008300" fill-opacity="0.22" stroke="#008300"/>
+<text x="631.0" y="151" text-anchor="middle" fill="#0b0b0b">ebreak 6</text>
+<text x="14" y="185" fill="#0b0b0b">Memory</text>
+<text x="187.0" y="185" text-anchor="middle" fill="#898781">earlier</text>
+<text x="261.0" y="185" text-anchor="middle" fill="#898781">earlier</text>
+<text x="335.0" y="185" text-anchor="middle" fill="#898781">earlier</text>
+<rect x="374" y="168" width="70" height="26" rx="4" fill="#2a78d6" fill-opacity="0.22" stroke="#2a78d6"/>
+<text x="409.0" y="185" text-anchor="middle" fill="#0b0b0b">beq 1</text>
+<text x="483.0" y="185" text-anchor="middle" fill="#898781">empty</text>
+<text x="557.0" y="185" text-anchor="middle" fill="#898781">empty</text>
+<rect x="596" y="168" width="70" height="26" rx="4" fill="#e34948" fill-opacity="0.22" stroke="#e34948"/>
+<text x="631.0" y="185" text-anchor="middle" fill="#0b0b0b">addi 5</text>
+<text x="14" y="219" fill="#0b0b0b">Write</text>
+<text x="187.0" y="219" text-anchor="middle" fill="#898781">earlier</text>
+<text x="261.0" y="219" text-anchor="middle" fill="#898781">earlier</text>
+<text x="335.0" y="219" text-anchor="middle" fill="#898781">earlier</text>
+<text x="409.0" y="219" text-anchor="middle" fill="#898781">earlier</text>
+<rect x="448" y="202" width="70" height="26" rx="4" fill="#2a78d6" fill-opacity="0.22" stroke="#2a78d6"/>
+<text x="483.0" y="219" text-anchor="middle" fill="#0b0b0b">beq 1</text>
+<text x="557.0" y="219" text-anchor="middle" fill="#898781">empty</text>
+<text x="631.0" y="219" text-anchor="middle" fill="#898781">empty</text>
+<text x="14" y="254" fill="#0b0b0b">wrong bet</text>
+<polyline points="150,258 224,258 224,258 298,258 298,258 298,240 372,240 372,240 372,258 446,258 446,258 520,258 520,258 594,258 594,258 668,258" fill="none" stroke="#0b0b0b" stroke-width="2"/>
+<text x="14" y="288" fill="#0b0b0b">correction</text>
+<polyline points="150,292 224,292 224,292 298,292 298,292 372,292 372,292 372,274 446,274 446,274 446,292 520,292 520,292 594,292 594,292 668,292" fill="none" stroke="#0b0b0b" stroke-width="2"/>
+<text x="14" y="324" fill="#52514e">1: beq x0, x0, there</text>
+<text x="259" y="324" fill="#52514e">2: addi x1, x0, 1</text>
+<text x="504" y="324" fill="#52514e">3: addi x2, x0, 2</text>
+<text x="14" y="344" fill="#52514e">4: addi x3, x0, 3</text>
+<text x="259" y="344" fill="#52514e">5: there: addi x4, x0, 4</text>
+<text x="504" y="344" fill="#52514e">6: ebreak</text>
+</svg>

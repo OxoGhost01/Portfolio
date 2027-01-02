@@ -6,6 +6,8 @@ export type Project = {
   url: string;
   // when the repository was created on GitHub (MarkPoll: when it joined this site)
   date: string;
+  // it has a page here, made from the portfolio folder of its repository (npm run sync)
+  page?: true;
   // "pixel" pictures are tiny and shown at exactly twice their size, "natural" ones at their own size
   img?: { src: string; w: number; h: number; alt?: string; fit?: "pixel" | "natural" };
 };
@@ -13,9 +15,14 @@ export type Project = {
 const GH = "https://github.com/OxoGhost01/";
 
 // shown first, in this order; everything else follows, newest first
-export const PINNED = ["kira-linux", "the-line", "kira", "wordeule", "hexaplayer", "markpoll"];
+export const PINNED = ["rv64-cpu", "kira-linux", "the-line", "kira", "wordeule", "hexaplayer", "markpoll"];
 
 const ALL: Project[] = [
+  {
+    id: "rv64-cpu", name: "rv64-cpu", date: "2027-01-02", url: GH + "rv64-cpu", tags: ["Verilog", "C++", "Python"], page: true,
+    line: "A 64-bit RISC-V CPU I designed from scratch on an FPGA. It boots KIRA, my own kernel.",
+    img: { src: "/pages/rv64-cpu/plugged-2-small.webp", w: 960, h: 720, alt: "The FPGA board of the project, its LEDs lit" },
+  },
   {
     id: "kira-linux", name: "Kira Linux", date: "2026-05-02", url: "https://kira-linux.com", tags: ["C", "Shell", "QML"],
     line: "A Linux distribution you actually understand. Kernel fork, package manager and desktop, all my own.",
@@ -140,3 +147,4 @@ export const hostOf = (url: string) =>
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const monthOf = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+export const dayOf = (date: string) => monthOf(date).replace(" ", ` ${Number(date.slice(8))}, `);

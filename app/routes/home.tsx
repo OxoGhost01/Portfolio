@@ -91,11 +91,12 @@ export default function Home() {
       <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[clamp(13.5px,1.9cqh,15.5px)]">
         <span className="label">Now building</span>
         {[
-          ["kira-linux", "Kira Linux"],
-          ["the-line", "The Line"],
-          ["rinne", "Rinne"],
-        ].map(([id, name]) => (
-          <Link key={id} to="/projects" state={{ jump: id }} className="border-b border-edge-hi pb-px text-fg-2 transition-colors hover:border-accent hover:text-fg">
+          ["RISC-V CPU", "/projects/rv64-cpu"],
+          ["Kira Linux", "/projects", "kira-linux"],
+          ["The Line", "/projects", "the-line"],
+          ["Rinne", "/projects", "rinne"],
+        ].map(([name, to, jump]) => (
+          <Link key={name} to={to} state={{ jump }} className="border-b border-edge-hi pb-px text-fg-2 transition-colors hover:border-accent hover:text-fg">
             {name}
           </Link>
         ))}

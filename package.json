@@ -9,6 +9,7 @@
     "dev": "react-router dev",
     "hosted": "react-router dev --host",
     "typecheck": "react-router typegen && tsc",
+    "sync": "node scripts/sync.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build/client --cname oxoghost.dev"
   },
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.22",
     "gh-pages": "^6.3.0",
+    "marked": "^18.4.5",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.17",
     "typescript": "^5.9.3",

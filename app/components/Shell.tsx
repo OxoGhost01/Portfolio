@@ -50,7 +50,7 @@ function Nav({ fallback }: { fallback: boolean }) {
             {page.label}
           </a>
         ) : (
-          <NavLink key={page.to} to={page.to} end className="nav-link">
+          <NavLink key={page.to} to={page.to} className="nav-link">
             {page.label}
           </NavLink>
         ),
@@ -60,11 +60,12 @@ function Nav({ fallback }: { fallback: boolean }) {
 }
 
 export default function Shell({ children, fallback = false }: { children: ReactNode; fallback?: boolean }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
 
+  // (with a hash, the router has already scrolled to its section)
   useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
+    if (!hash) mainRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
 
   return (
@@ -80,7 +81,8 @@ export default function Shell({ children, fallback = false }: { children: ReactN
           </Link>
           <Nav fallback={fallback} />
         </header>
-        <main ref={mainRef} className="view-wrap">
+        {/* the card of a project grows into its page: both carry this name */}
+        <main ref={mainRef} className="view-wrap" style={{ viewTransitionName: /^\/projects\/./.test(pathname) ? "project" : undefined }}>
           <div key={pathname} className="flex flex-[1_0_auto] flex-col animate-rise">
             {children}
           </div>

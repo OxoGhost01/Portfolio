@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router";
-import { ArrowUpRight, Pin } from "lucide-react";
+import { Link, useLocation, useViewTransitionState } from "react-router";
+import { ArrowRight, ArrowUpRight, Pin } from "lucide-react";
 import type { Route } from "./+types/projects";
 import { hostOf, isPinned, monthOf, projects, type Project } from "~/data/projects";
 
@@ -99,6 +99,44 @@ function Card({ p }: { p: Project }) {
   );
 }
 
+// A project with its own page here takes the whole width of the list, and opens in the sheet instead of a new tab.
+function WideCard({ p }: { p: Project }) {
+  const to = `/projects/${p.id}`;
+  const opening = useViewTransitionState(to);
+  return (
+    <Link
+      id={`p-${p.id}`}
+      to={to}
+      viewTransition
+      prefetch="intent"
+      className="pcard pcard-wide"
+      style={{ viewTransitionName: opening ? "project" : undefined }}
+    >
+      {p.img && (
+        <div className="pimg">
+          <img src={p.img.src} alt={p.img.alt ?? ""} width={p.img.w} height={p.img.h} />
+        </div>
+      )}
+      <div className="grid content-center gap-3 p-5">
+        <div className="flex items-center gap-2">
+          {isPinned(p) && <Pin className="size-[17px] shrink-0 text-accent" strokeWidth={1.8} aria-label="Pinned" />}
+          <h2 className="min-w-0 flex-1 font-display text-[22px] font-semibold leading-snug tracking-[-0.015em]">{p.name}</h2>
+          <span className="whitespace-nowrap font-mono text-[11px] text-fg-3">{monthOf(p.date)}</span>
+        </div>
+        <p className="text-[16.5px] leading-normal text-fg-2">{p.line}</p>
+        <div className="flex flex-wrap gap-[5px]">
+          {p.tags.map((t) => (
+            <span key={t} className="tag">{t}</span>
+          ))}
+        </div>
+        <span className="btn btn-primary mt-1 justify-self-start">
+          See how I built it <ArrowRight className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export default function Projects() {
   const [lang, setLang] = useState("");
   const [width, setWidth] = useState(0);
@@ -134,7 +172,7 @@ export default function Projects() {
   }, [jump, width > 0]);
 
   const shown = lang ? projects.filter((p) => p.tags.includes(lang)) : projects;
-  const columns = toColumns(shown, width);
+  const columns = toColumns(shown.filter((p) => !p.page), width);
 
   return (
     <section>
@@ -152,6 +190,9 @@ export default function Projects() {
               </button>
             ))}
           </div>
+          {shown.filter((p) => p.page).map((p) => (
+            <WideCard key={p.id} p={p} />
+          ))}
           <div ref={gridRef} className="flex items-start gap-3">
             {columns.map((column, i) => (
               <div key={i} className="flex min-w-0 flex-1 flex-col gap-3">

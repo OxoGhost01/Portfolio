@@ -6,6 +6,7 @@ export default function PhotoViewer({ photos, start, onClose }: { photos: Photo[
   const ref = useRef<HTMLDialogElement>(null);
   const [at, setAt] = useState(start);
   const photo = photos[at];
+  const diagram = photo.src.endsWith(".svg");
   const move = (by: number) => setAt((i) => (i + by + photos.length) % photos.length);
 
   useEffect(() => {
@@ -28,15 +29,20 @@ export default function PhotoViewer({ photos, start, onClose }: { photos: Photo[
         if (!(e.target as Element).closest("img, .viewer-bar")) ref.current?.close();
       }}
     >
-      <div className="viewer-stage">
+      <div className="viewer-stage" tabIndex={-1}>
         {/* the small version, already loaded by the page, shows until the full one arrives */}
         <img
           key={photo.src}
-          src={`${photo.src}.webp`}
+          src={diagram ? photo.src : `${photo.src}.webp`}
           alt=""
           width={photo.w}
           height={photo.h}
-          style={{ width: `min(100cqw, 100cqh * ${photo.w / photo.h}, ${photo.w}px)`, backgroundImage: `url(${photo.src}-small.webp)` }}
+          className={diagram ? "diagram" : undefined}
+          style={
+            diagram
+              ? { width: `max(${photo.w * 0.75}px, min(100cqw, 100cqh * ${photo.w / photo.h}))` }
+              : { width: `min(100cqw, 100cqh * ${photo.w / photo.h}, ${photo.w}px)`, backgroundImage: `url(${photo.src}-small.webp)` }
+          }
         />
       </div>
       <div className="viewer-bar">
