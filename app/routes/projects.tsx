@@ -2,12 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useViewTransitionState } from "react-router";
 import { ArrowRight, ArrowUpRight, Pin } from "lucide-react";
 import type { Route } from "./+types/projects";
+import { pageMeta } from "~/meta";
 import { hostOf, isPinned, monthOf, projects, type Project } from "~/data/projects";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Projects - OxoGhost" },
-  { name: "description", content: "Everything I built, from Kira Linux, a Linux distribution, to small games and projects." },
-];
+export const meta: Route.MetaFunction = () =>
+  pageMeta("/projects", "Projects", "Everything I built, from Kira Linux, a Linux distribution, to small games and projects.");
 
 const GAP = 12;
 

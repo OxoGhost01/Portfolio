@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, ChevronDown, FileDown, MapPin } from "lucide-react";
 import type { Route } from "./+types/home";
+import { pageMeta } from "~/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Home - OxoGhost" },
-  { name: "description", content: "Arlen Ghost, CS student in Paris and low-level enjoyer, building Kira Linux." },
-];
+export const meta: Route.MetaFunction = () =>
+  pageMeta("/", "Home", "Arlen Ghost, CS student in Paris and low-level enjoyer, building Kira Linux.", { card: "Arlen Ghost" });
 
 function CvMenu() {
   const [open, setOpen] = useState(false);

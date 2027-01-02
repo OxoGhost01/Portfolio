@@ -5,7 +5,7 @@
   "homepage": "https://oxoghost.dev",
   "scripts": {
     "build": "react-router build",
-    "postbuild": "cp build/client/index.html build/client/404.html",
+    "postbuild": "mv build/client/__spa-fallback.html build/client/404.html",
     "dev": "react-router dev",
     "hosted": "react-router dev --host",
     "typecheck": "react-router typegen && tsc",

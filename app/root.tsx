@@ -42,8 +42,8 @@ export default function App() {
   );
 }
 
-// index.html (and 404.html, which GitHub Pages serves for /projects, /about...) shows the empty sheet while the
-// scripts load, instead of the bare sky
+// 404.html, which GitHub Pages serves for an address without a file, shows the empty sheet while the scripts load,
+// instead of the bare sky
 export function HydrateFallback() {
   return <Shell fallback>{null}</Shell>;
 }

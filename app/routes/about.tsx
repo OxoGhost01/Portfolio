@@ -1,10 +1,9 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/about";
+import { pageMeta } from "~/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "About - OxoGhost" },
-  { name: "description", content: "Arlen Ghost: kernel and OS development, low-level programming, and Kira Linux." },
-];
+export const meta: Route.MetaFunction = () =>
+  pageMeta("/about", "About", "Arlen Ghost: kernel and OS development, low-level programming, and Kira Linux.");
 
 const AWAY = ["Music", "Video games (logic, factory)", "Simracing", "Cycling, badminton, CrossFit", "Messing with my 3D printer"];
 

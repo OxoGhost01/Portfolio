@@ -2,26 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Route } from "./+types/project";
+import { pageMeta } from "~/meta";
 import PhotoViewer from "~/components/PhotoViewer";
 import { pageOf, type Page } from "~/data/pages";
 import { dayOf, projects, type Project } from "~/data/projects";
 import type { Photo } from "~/data/workshop";
 
-const SITE = "https://oxoghost.dev";
-
 export const meta: Route.MetaFunction = ({ params }) => {
   const page = pageOf(params.id);
-  if (!page) return [{ title: "Projects - OxoGhost" }];
-  return [
-    { title: `${page.title} - OxoGhost` },
-    { name: "description", content: page.summary },
-    { property: "og:type", content: "article" },
-    { property: "og:title", content: page.title },
-    { property: "og:description", content: page.summary },
-    { property: "og:url", content: `${SITE}/projects/${params.id}` },
-    { property: "og:image", content: `${SITE}/pages/${params.id}/preview.jpg` },
-    { name: "twitter:card", content: "summary_large_image" },
-  ];
+  return page ? pageMeta(`/projects/${params.id}`, page.title, page.summary, { image: `/pages/${params.id}/preview.jpg` }) : [];
 };
 
 // The width of the text column on a large screen, for the browser to choose between the two sizes of a picture.

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Route } from "./+types/workshop";
+import { pageMeta } from "~/meta";
 import PhotoViewer from "~/components/PhotoViewer";
 import { builds, type Build, type Photo } from "~/data/workshop";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Workshop - OxoGhost" },
-  { name: "description", content: "What I make with my hands: 3D printing, soldering, homelab, and things I take apart to see how they work." },
-];
+export const meta: Route.MetaFunction = () =>
+  pageMeta("/workshop", "Workshop", "What I make with my hands: 3D printing, soldering, homelab, and things I take apart to see how they work.");
 
 const GAP = 8;
 

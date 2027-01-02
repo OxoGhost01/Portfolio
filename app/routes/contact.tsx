@@ -1,11 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Check, Copy, FileDown, Github, Info, Linkedin, Mail, MapPin, MessageCircle, Send } from "lucide-react";
 import type { Route } from "./+types/contact";
+import { pageMeta } from "~/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Contact - OxoGhost" },
-  { name: "description", content: "Write me about a project, an opportunity or Kira Linux." },
-];
+export const meta: Route.MetaFunction = () =>
+  pageMeta("/contact", "Contact", "Write me about a project, an opportunity or Kira Linux.");
 
 const WEB3FORMS_KEY = "1bf1f1ce-5238-4194-8077-a462e31a21cc";
 
